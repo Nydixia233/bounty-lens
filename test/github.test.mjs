@@ -19,7 +19,7 @@ function comment(login, body, authorAssociation = 'CONTRIBUTOR', __typename = 'U
 
 function issue(nodes, fields = {}) {
   return {
-    state: 'OPEN', title,
+    state: 'OPEN', title, body: '',
     labels: { nodes: [{ name: 'Help Wanted' }] },
     assignees: { nodes: [] },
     comments: { nodes, totalCount: nodes.length },
@@ -85,21 +85,77 @@ test('closed or reopened GitHub state takes precedence over historical comments'
   const announced = comment('melvin-bot', '📣 @chosen You have been assigned to this job!', 'CONTRIBUTOR', 'Bot');
   const [closed] = await collect(fakeApi(issue([announced], { state: 'CLOSED' })));
   assert.equal(closed.state, 'closed');
-  const [reopened] = await collect(fakeApi(issue([announced], {
+  const [reopened] = await collect(fakeApi(issue([
+    announced,
+    comment('old', proposal),
+    { ...comment('fresh', proposal), createdAt: '2026-12-31T13:00:00Z' },
+  ], {
     timelineItems: { nodes: [{ createdAt: '2026-12-31T12:00:00Z' }] },
   })));
   assert.equal(reopened.state, 'open');
+  assert.equal(reopened.proposals, 1);
 });
 
 test('a failed comment lookup is unknown and a partial sample retains its proposal lower bound', async () => {
-  const [unverified] = await collect(fakeApi(new Error('network failure')));
+  const failed = await collect(fakeApi(new Error('network failure')));
+  assert.equal(failed.partial, true);
+  const [unverified] = failed;
   assert.equal(unverified.state, 'unknown');
   assert.equal(unverified.proposals, -1);
   assert.equal(unverified.url, item.html_url);
 
-  const [partial] = await collect(fakeApi(issue([], {
+  const sampled = await collect(fakeApi(issue([], {
     comments: { nodes: [comment('Lee', proposal)], totalCount: 200 },
   })));
+  assert.notEqual(sampled.partial, true);
+  const [partial] = sampled;
   assert.equal(partial.state, 'unknown');
   assert.equal(partial.proposals, 1);
+});
+
+test('incomplete REST searches fail instead of returning a snapshot', async () => {
+  await assert.rejects(collect(async () => ({ items: [item], incomplete_results: true })), /不完整结果/);
+});
+
+test('missing GraphQL issues leave useful live rows intact and mark the batch partial', async () => {
+  const rows = await collect(fakeApi(issue([]), [{ ...item, number: 100 }, item]));
+  assert.equal(rows.partial, true);
+  assert.deepEqual(rows.map(listing => [listing.id, listing.state, listing.proposals]), [
+    ['exp-100', 'unknown', -1], ['exp-99', 'open', 0],
+  ]);
+});
+
+test('issue-specific AI ban, token payout and upfront fee override platform terms', async () => {
+  const body = '**No AI tools allowed.** Payment is in tokens only. An upfront application fee is required.';
+  const [restricted] = await collect(fakeApi(issue([], { body })));
+  assert.deepEqual([restricted.ai, restricted.payout, restricted.fee], ['banned', 'crypto', 'paid']);
+  assert.equal(restricted.evidence, item.html_url);
+  assert.match(restricted.detail, /禁止使用 AI.*仅以代币支付.*要求先付费/);
+
+  const quoted = `> ${body}\n<!-- ${body} -->\nNo upfront fee is required.`;
+  const [standard] = await collect(fakeApi(issue([], { body: quoted })));
+  assert.deepEqual([standard.ai, standard.payout, standard.fee], ['allowed', 'bank', 'free']);
+});
+
+test('maintainer can restart proposals without a GitHub reopen event', async () => {
+  const offered = comment('melvin-bot', '📣 @chosen You have been assigned to this job!', 'CONTRIBUTOR', 'Bot');
+  const notice = 'The previous assignee withdrew. We are accepting proposals again.';
+  const history = [offered, comment('old', proposal), comment('chosen', notice), comment('previous', proposal)];
+  const assignments = { assignees: { nodes: [{ login: 'chosen' }] } };
+  const [taken] = await collect(fakeApi(issue(history, assignments)));
+  assert.equal(taken.state, 'taken');
+  assert.equal(taken.proposals, 2);
+
+  history.push(comment('maintainer', notice, 'MEMBER'), comment('fresh', proposal));
+  const [reopened] = await collect(fakeApi(issue(history, {
+    ...assignments, labels: { nodes: [{ name: 'Help Wanted' }, { name: 'Reviewing' }] },
+  })));
+  assert.equal(reopened.state, 'open');
+  assert.equal(reopened.proposals, 1);
+  assert.match(reopened.detail, /重新接收提案.*#issuecomment-5/);
+
+  history.push(comment('maintainer', 'We selected the proposal from @fresh.', 'MEMBER'));
+  const [retaken] = await collect(fakeApi(issue(history, assignments)));
+  assert.equal(retaken.state, 'taken');
+  assert.equal(retaken.proposals, 1);
 });
