@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>寻单 · 技术悬赏</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#162f2c;--gray:#526964;--stroke:#dce4df;--cool:#026853;--bg:#f4f6f3;--mint:#dcf4e6}
+body{margin:0;color:var(--ink);background:var(--bg);font:14px/1.6 Inter,"Microsoft YaHei","PingFang SC",sans-serif}
+header{background:#113d37;color:white}
+header>div,main{width:min(1220px,94%);margin:auto}
+header>div,.tools,.heading,.links,.tabs,.meta,.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header>div,.heading{justify-content:space-between}
+header>div{padding:17px 0}
+.brand{font-size:19px;font-weight:700;letter-spacing:1px}
+.logo{display:inline-block;border:3px solid #a0efbd;border-radius:50%;width:18px;height:18px;vertical-align:-1px;margin-right:10px;position:relative}
+.logo:after{content:"";width:9px;height:3px;background:#a0efbd;position:absolute;left:11px;top:13px;transform:rotate(48deg);border-radius:2px}
+header small{color:#c2dad4;font-size:13px}
+main{padding:24px 0 38px}
+h1{margin:0;font-size:27px;letter-spacing:-1px}
+h2{margin:14px 0 10px;line-height:1.45;font-size:21px;overflow-wrap:anywhere}
+p{margin:0 0 15px;line-height:1.85;overflow-wrap:anywhere}
+.tools,.filters{gap:8px}
+button,select,input{border:1px solid var(--stroke);font:inherit;color:inherit;background:white;border-radius:8px;padding:8px 12px}
+input{width:190px}
+button,select{cursor:pointer}
+button:hover,select:hover{border-color:var(--cool)}
+:focus-visible{outline:3px solid #209073;outline-offset:2px}
+.tabs{margin:20px 0 15px;gap:6px}
+.tabs button{background:transparent;border:none;color:var(--gray);font-weight:600}
+.tabs button[aria-pressed=true]{color:white;background:var(--ink)}
+.tabs button span{margin-left:7px;font:13px Inter,Arial,sans-serif;opacity:.87}
+.workspace{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(325px,1fr);gap:18px;align-items:start}
+.list,aside{border:1px solid var(--stroke);border-radius:14px;background:white;overflow:hidden}
+.list{max-height:max(500px,calc(100vh - 302px));overflow:auto;scrollbar-width:thin}
+.row,.head{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 128px 86px;gap:14px;text-align:left;width:100%;padding:16px 20px}
+.head{color:var(--gray);font-size:12px;background:#f9fbf9;position:sticky;top:0;padding-block:11px;border-bottom:1px solid var(--stroke)}
+.row{border:0;border-radius:0;border-bottom:1px solid #e9eeeb}
+.row:last-child{border:0}
+.row:hover{background:#f7faf8}
+.row[aria-pressed=true]{background:#e9f7f0;box-shadow:inset 4px 0 var(--cool)}
+.row strong{font-size:15px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.row small{display:block;font-size:12px;color:var(--gray);margin-top:5px}
+.amount{font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.badge{display:inline-block;justify-self:start;border-radius:5px;padding:3px 8px;font-size:12px;background:#eef1f2;color:#536466;font-weight:600}
+.first{color:#005b3f;background:#c8efd9}
+.check{background:#fff1d7;color:#925400}
+.skip{background:#f9e6e6;color:#924246}
+aside{padding:23px}
+.meta{justify-content:space-between;color:var(--gray);font-size:13px}
+.price{font-size:23px;font-weight:700;color:var(--cool);margin-bottom:14px}
+dl{display:grid;grid-template-columns:5.5em 1fr;gap:8px;border-block:1px solid var(--stroke);padding:15px 0;margin:0 0 16px}
+dt,footer,.muted{color:var(--gray)}
+dd{margin:0}
+.action{background:#eff5f1;padding:13px 16px;border-radius:8px;margin:14px 0 18px}
+.action b{display:block;margin-bottom:4px}
+a{color:var(--cool);text-underline-offset:4px}
+.primary{background:var(--cool);padding:9px 17px;border-radius:7px;color:white;text-decoration:none;font-weight:600}
+.primary:hover{background:#004d3a}
+footer{font-size:13px;padding:16px 0}
+footer details{margin-top:7px}
+summary{cursor:pointer}
+.empty{padding:32px;text-align:center}
+.warn{color:#973406;background:#fff0d8;border-radius:8px;margin-top:12px;padding:10px}
+[hidden]{display:none!important}
+@media(max-width:920px){
+.workspace{grid-template-columns:1fr}.list{max-height:38vh}.heading{gap:10px}
+.row,.head{grid-template-columns:minmax(0,1fr) 112px 76px;padding:12px 14px}
+aside{padding:17px}
+}
+@media(max-width:570px){
+main{padding-top:15px}header>div{padding:11px 0}h1{font-size:22px}
+header small{font-size:11px}.heading,.filters{align-items:stretch}
+.filters{width:100%;display:grid;grid-template-columns:1fr 1fr}input{grid-column:1/-1;width:100%}
+select{min-width:0}.tabs{gap:4px;margin:10px 0}.tabs button{padding:7px;font-size:13px}
+.row,.head{grid-template-columns:minmax(0,1fr) 80px 58px;gap:8px;padding:11px 10px}
+.row strong,.amount{font-size:13px}.badge{padding:3px 5px}.row small{font-size:11px}.list{max-height:34vh}
+}
+</style>
+<header><div><div class="brand"><i class="logo"></i>寻单</div><small id="stamp"></small></div></header>
+<main>
+<div class="heading">
+<h1>技术悬赏</h1>
+<div class="filters">
+<input type="search" id="search" aria-label="搜索任务" placeholder="搜索任务、来源或编号">
+<select id="pay" aria-label="收款方式"><option value="">全部收款方式</option><option value="cn">仅国内渠道有依据</option><option value="alipay">支付宝</option><option value="wechat">微信</option><option value="bank">国内银行卡</option><option value="unknown">收款待确认</option></select>
+<select id="ai" aria-label="AI 使用"><option value="">全部 AI 规则</option><option value="allowed">允许 AI 辅助</option><option value="unknown">AI 待核实</option></select>
+</div>
+</div>
+<div id="warnings"></div>
+<nav aria-label="筛选优先级" class="tabs" id="tabs"></nav>
+<div class="workspace">
+<section class="list" aria-label="任务列表"><div class="head"><span>任务 / 来源</span><span>报价 / 收款</span><span>优先级</span></div><div id="rows"></div></section>
+<aside id="focus" aria-live="polite"></aside>
+</div>
+<footer><div id="feeds"></div>
+<details><summary>筛选依据与时效</summary>
+<p>优先查看要求有国内收款依据、允许 AI 辅助、无前置费用且仍开放。至少 5 人竞争，或发布已超过 30 天且无明确截止日的任务降为暂缓。已选人、已关闭、已过期、需前置付费、禁止 AI、仅代币支付的任务归入排除。人工条目 7 天后需复核。</p>
+<p>支付宝、银行卡标签依据平台提现规则或报名表，具体任务需另查托管与个人资格。智城个人认证页面列有年费，提现另计。Expensify 仅统计近 100 条评论中符合模板的独立提案作者，审核人和实施者分开识别。标价按来源展示，实际到账取决于验收、排名和费用。</p>
+</details></footer>
+</main>
+<script type="application/json" id="payload">__REPORT__</script>
+<script>
+const byId = id => document.getElementById(id)
+const data = JSON.parse(byId('payload').textContent)
+const buckets = {all:'全部',first:'优先查看',check:'待核实',later:'暂缓',skip:'排除',changes:'有变化'}
+const payments = {alipay:'支付宝',wechat:'微信',bank:'国内银行卡',unknown:'待确认',crypto:'代币'}
+const labels = {allowed:'允许辅助',banned:'禁止使用',unknown:'待核实',free:'无前置报名费',paid:'需前置付费'}
+const node = (tag, text, cls='') => {
+  const el=document.createElement(tag)
+  el.textContent=text
+  el.className=cls
+  return el
+}
+function link(url,text,cls=''){
+  const a=node('a',text,cls)
+  if(/^https:\/\//.test(url)){a.href=url;a.target='_blank';a.rel='noreferrer'}
+  return a
+}
+let tab='all', selected
+byId('stamp').textContent='北京时间  '+data.timestamp+'  ·  离线快照'
+byId('feeds').textContent=data.status.map(s=>s.name+' '+(s.error?'采集失败':s.count+' 条')).join('　 /　 ')
+for(const s of data.status) if(s.error) byId('warnings').append(node('div',s.name+'　'+s.error,'warn'))
+for(const s of data.status) if(s.partial) byId('warnings').append(node('div',s.name+' 详情采集不全，保留上次完整快照作为比较依据。','warn'))
+if(new Date().getTime()-Date.parse(data.timestamp.replace(' ','T')+'+08:00') > 86400000){
+  byId('warnings').append(node('div','这份快照已超过 24 小时，接单前请重新采集。','warn'))
+}
+function details(row){
+  const box=byId('focus')
+  box.replaceChildren()
+  if(!row){box.append(node('div','调整收款方式或关键词，查看其他任务。','empty'));return}
+  const {item:r,bucket,reasons}=row
+  const meta=node('div','','meta')
+  meta.append(node('span',r.source+'  /  '+r.id),node('span',buckets[bucket],'badge '+bucket))
+  const facts=node('dl','')
+  const field=(label,value)=>facts.append(node('dt',label),node('dd',value))
+  field('收款方式',payments[r.payout] || '待确认')
+  field('AI 使用',labels[r.ai] || '待核实')
+  field('参与费用',labels[r.fee] || '待核实')
+  field('发布日期',r.date || '待核实')
+  if(r.deadline)field('截止日期',r.deadline+'（北京）')
+  if(r.proposals>=0)field('竞争情况',(r.source==='Expensify'?'已识别至少 ':'')+r.proposals+(r.source==='智城'?' 家':' 人'))
+  if(reasons.length)field('筛选依据',reasons.join(' · '))
+  const changes=data.changes[r.id]
+  if(changes)field('较上次',changes.join(' · '))
+  const next=node('div','','action')
+  next.append(node('b','下一步'),document.createTextNode(r.next))
+  const links=node('div','','links')
+  links.append(link(r.url,'查看原任务 ↗','primary'))
+  if(r.evidence)links.append(link(r.evidence,r.source==='MoonBit'?'报名与收款字段':'收款依据'))
+  if(r.source==='智城')links.append(link('https://www.taskcity.com/enterprises','认证费用'))
+  if(r.source==='Expensify')links.append(link('https://github.com/Expensify/App/blob/main/contributingGuides/AI_ETIQUETTE.md','AI 规则'))
+  box.append(meta,node('h2',r.title),node('div',r.reward,'price'),facts,node('p',r.detail),next,links)
+}
+function render(){
+  const keyword=byId('search').value.trim().toLowerCase()
+  const pay=byId('pay').value, ai=byId('ai').value
+  const filtered=data.rows.filter(({item:r})=>{
+    const payMatch=pay==='cn' ? ['bank','alipay','wechat'].includes(r.payout)&&r.evidence : !pay||pay===r.payout
+    return payMatch && (!ai||ai===r.ai) && [r.title,r.source,r.id,r.detail].join(' ').toLowerCase().includes(keyword)
+  })
+  const subset=key=>filtered.filter(r=>key==='all'||key===r.bucket||(key==='changes'&&data.changes[r.item.id]))
+  const tabs=byId('tabs')
+  tabs.replaceChildren()
+  for(const [key,label] of Object.entries(buckets)){
+    const b=node('button',label)
+    b.append(node('span',subset(key).length))
+    b.setAttribute('aria-pressed',tab===key)
+    b.onclick=()=>{tab=key;selected=null;render();byId('tabs').querySelector('[aria-pressed=true]').focus()}
+    tabs.append(b)
+  }
+  const rows=subset(tab), list=byId('rows')
+  list.replaceChildren()
+  list.parentElement.scrollTop=0
+  if(!rows.length)list.append(node('div','没有符合条件的记录','empty'))
+  const current=rows.find(r=>r.item.id===selected) || rows[0]
+  for(const row of rows){
+    const r=row.item
+    const button=node('button','','row')
+    const title=node('div',''), price=node('div',r.reward,'amount')
+    title.append(node('strong',r.title),node('small',[r.source,r.date,...(data.changes[r.id]||[])].filter(Boolean).join(' · ')))
+    price.append(node('small',payments[r.payout]||'待确认'))
+    button.append(title,price,node('span',buckets[row.bucket],'badge '+row.bucket))
+    button.setAttribute('aria-pressed',row===current)
+    button.onclick=()=>{
+      selected=r.id
+      list.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed',false)
+      button.setAttribute('aria-pressed',true)
+      details(row)
+    }
+    list.append(button)
+  }
+  details(current)
+}
+for(const id of ['search','pay','ai'])byId(id).oninput=()=>{selected=null;render()}
+render()
+</script>
+</html>

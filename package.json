@@ -6,6 +6,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "build": "moon build --target js --release",
-    "test": "moon test --target js && node --test test/*.test.mjs"
+    "test": "moon test --target js && npm run build && node --test test/*.test.mjs",
+    "start": "npm run build && node main.mjs"
   }
 }

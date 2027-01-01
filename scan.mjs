@@ -37,8 +37,9 @@ export async function scan(feeds, dir, date, timestamp) {
       if (err.code !== 'ENOENT') throw err
       return null
     })
-    const changes = previous === null ? {} : checked(diff(previous, raw))
-    return { path, raw, items, changes }
+    const partial = Boolean(items.partial)
+    const changes = previous === null || partial ? {} : checked(diff(previous, raw))
+    return { path, raw, items, changes, partial }
   }))
 
   const status = [], fresh = [], changes = Object.create(null)
@@ -49,7 +50,7 @@ export async function scan(feeds, dir, date, timestamp) {
       continue
     }
     const list = result.value
-    status.push({ name, count: list.items.length })
+    status.push({ name, count: list.items.length, partial: list.partial })
     fresh.push(...list.items)
     Object.assign(changes, list.changes)
   }
@@ -63,7 +64,9 @@ export async function scan(feeds, dir, date, timestamp) {
     report,
     async commit() {
       for (const result of results) {
-        if (result.status === 'fulfilled') await save(result.value.path, result.value.raw)
+        if (result.status === 'fulfilled' && !result.value.partial) {
+          await save(result.value.path, result.value.raw)
+        }
       }
     }
   }
