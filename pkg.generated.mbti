@@ -1,0 +1,67 @@
+// Generated file, DON'T EDIT IT
+package "Nydixia233/bounty_lens"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn cards(String, String, String) -> String
+
+pub fn changes(Array[Listing], Array[Listing]) -> Map[String, Array[String]]
+
+pub fn checked_items(String, String) -> Array[Listing] raise
+
+pub fn day_number(String) -> Int32 raise
+
+pub fn decode(String) -> Array[Listing] raise
+
+pub fn diff(String, String) -> String
+
+pub fn evaluate(String, String) -> String
+
+pub fn manual(String, String) -> String
+
+pub fn rank(Array[Listing], String) -> Array[Review] raise
+
+pub fn render_detail(Review, Array[String]) -> String
+
+pub fn review(Listing, Int32) -> Review raise
+
+// Errors
+
+// Types and methods
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct Listing {
+  id : String
+  source : String
+  title : String
+  url : String
+  reward : String
+  payout : String
+  evidence : String
+  ai : String
+  fee : String
+  state : String
+  date : String
+  deadline : String
+  proposals : Int32
+  detail : String
+  next : String
+}
+
+#derive(@json.FromJson)
+type Notes
+
+#derive(@json.ToJson)
+pub(all) struct Review {
+  item : Listing
+  bucket : String
+  reasons : Array[String]
+  age : Int32?
+  days_left : Int32?
+}
+
+// Type aliases
+
+// Traits

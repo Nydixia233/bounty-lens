@@ -15,7 +15,7 @@ if (!offline) {
   feeds['智城'] = () => taskcity()
   feeds['Expensify'] = () => github()
 }
-const {report, commit} = await scan(feeds, join(dir,'history'), timestamp.slice(0,10), timestamp)
+const {report, commit} = await scan(feeds, join(dir,offline?'offline-history':'history'), timestamp.slice(0,10), timestamp)
 const template = await readFile(new URL('./board.html',import.meta.url), 'utf8')
 const payload = JSON.stringify(report).replaceAll('<','\\u003c')
 const base = offline ? 'offline' : 'board'
