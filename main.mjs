@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path'
 import { collect as taskcity } from './sources/taskcity.mjs'
 import { collect as github } from './sources/github.mjs'
 import { curated, save, scan } from './scan.mjs'
+import { cards } from './_build/js/release/build/bounty_lens.js'
 
 const args = process.argv.slice(2)
 const offline = args.includes('--offline')
@@ -20,7 +21,9 @@ const payload = JSON.stringify(report).replaceAll('<','\\u003c')
 const base = offline ? 'offline' : 'board'
 const path = join(dir,base+'.html')
 await save(join(dir,base+'.json'),JSON.stringify(report,null,2))
-await save(path,template.replace('__REPORT__',()=>payload))
+const html = cards(JSON.stringify(report.rows.map(row=>row.item)), report.date, JSON.stringify(report.changes))
+if (report.rows.length && !html.startsWith('<article')) throw new Error('任务卡片生成失败')
+await save(path, template.replace(/__REPORT__|__CARDS__/g, key => key === '__REPORT__' ? payload : html))
 await commit()
 for (const source of report.status) {
   console.log(source.name,source.error ?? (source.count+' 条'))

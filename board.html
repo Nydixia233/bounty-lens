@@ -74,10 +74,13 @@ main{padding-top:15px}header>div{padding:11px 0}h1{font-size:22px}
 header small{font-size:11px}.heading,.filters{align-items:stretch}
 .filters{width:100%;display:grid;grid-template-columns:1fr 1fr}input{grid-column:1/-1;width:100%}
 select{min-width:0}.tabs{gap:4px;margin:10px 0}.tabs button{padding:7px;font-size:13px}
-.row,.head{grid-template-columns:minmax(0,1fr) 80px 58px;gap:8px;padding:11px 10px}
+.row,.head{grid-template-columns:minmax(0,1fr) 98px 58px;gap:8px;padding:11px 10px}
 .row strong,.amount{font-size:13px}.badge{padding:3px 5px}.row small{font-size:11px}.list{max-height:34vh}
 }
+
+@media print{.heading,.tabs,.list,footer,#nothing{display:none}.workspace{display:block}aside{border:0}article,article[hidden]{display:block!important;break-inside:avoid;border-bottom:1px solid #999;padding-block:20px}}
 </style>
+<noscript><style>.list,.filters,.tabs{display:none}.workspace{display:block}article{padding:14px 0;border-bottom:1px solid #ccc}</style></noscript>
 <header><div><div class="brand"><i class="logo"></i>寻单</div><small id="stamp"></small></div></header>
 <main>
 <div class="heading">
@@ -92,7 +95,7 @@ select{min-width:0}.tabs{gap:4px;margin:10px 0}.tabs button{padding:7px;font-siz
 <nav aria-label="筛选优先级" class="tabs" id="tabs"></nav>
 <div class="workspace">
 <section class="list" aria-label="任务列表"><div class="head"><span>任务 / 来源</span><span>报价 / 收款</span><span>优先级</span></div><div id="rows"></div></section>
-<aside id="focus" aria-live="polite"></aside>
+<aside id="focus" aria-live="polite"><div class="empty" id="nothing" hidden>调整收款方式或关键词，查看其他任务。</div>__CARDS__</aside>
 </div>
 <footer><div id="feeds"></div>
 <details><summary>筛选依据与时效</summary>
@@ -113,11 +116,6 @@ const node = (tag, text, cls='') => {
   el.className=cls
   return el
 }
-function link(url,text,cls=''){
-  const a=node('a',text,cls)
-  if(/^https:\/\//.test(url)){a.href=url;a.target='_blank';a.rel='noreferrer'}
-  return a
-}
 let tab='all', selected
 byId('stamp').textContent='北京时间  '+data.timestamp+'  ·  离线快照'
 byId('feeds').textContent=data.status.map(s=>s.name+' '+(s.error?'采集失败':s.count+' 条')).join('　 /　 ')
@@ -127,31 +125,10 @@ if(new Date().getTime()-Date.parse(data.timestamp.replace(' ','T')+'+08:00') > 8
   byId('warnings').append(node('div','这份快照已超过 24 小时，接单前请重新采集。','warn'))
 }
 function details(row){
-  const box=byId('focus')
-  box.replaceChildren()
-  if(!row){box.append(node('div','调整收款方式或关键词，查看其他任务。','empty'));return}
-  const {item:r,bucket,reasons}=row
-  const meta=node('div','','meta')
-  meta.append(node('span',r.source+'  /  '+r.id),node('span',buckets[bucket],'badge '+bucket))
-  const facts=node('dl','')
-  const field=(label,value)=>facts.append(node('dt',label),node('dd',value))
-  field('收款方式',payments[r.payout] || '待确认')
-  field('AI 使用',labels[r.ai] || '待核实')
-  field('参与费用',labels[r.fee] || '待核实')
-  field('发布日期',r.date || '待核实')
-  if(r.deadline)field('截止日期',r.deadline+'（北京）')
-  if(r.proposals>=0)field('竞争情况',(r.source==='Expensify'?'已识别至少 ':'')+r.proposals+(r.source==='智城'?' 家':' 人'))
-  if(reasons.length)field('筛选依据',reasons.join(' · '))
-  const changes=data.changes[r.id]
-  if(changes)field('较上次',changes.join(' · '))
-  const next=node('div','','action')
-  next.append(node('b','下一步'),document.createTextNode(r.next))
-  const links=node('div','','links')
-  links.append(link(r.url,'查看原任务 ↗','primary'))
-  if(r.evidence)links.append(link(r.evidence,r.source==='MoonBit'?'报名与收款字段':'收款依据'))
-  if(r.source==='智城')links.append(link('https://www.taskcity.com/enterprises','认证费用'))
-  if(r.source==='Expensify')links.append(link('https://github.com/Expensify/App/blob/main/contributingGuides/AI_ETIQUETTE.md','AI 规则'))
-  box.append(meta,node('h2',r.title),node('div',r.reward,'price'),facts,node('p',r.detail),next,links)
+  const active=data.rows.indexOf(row)
+  const items=byId('focus').querySelectorAll('article')
+  items.forEach((el,index)=>el.hidden=index!==active)
+  byId('nothing').hidden=active!==-1
 }
 function render(){
   const keyword=byId('search').value.trim().toLowerCase()
@@ -179,7 +156,7 @@ function render(){
     const r=row.item
     const button=node('button','','row')
     const title=node('div',''), price=node('div',r.reward,'amount')
-    title.append(node('strong',r.title),node('small',[r.source,r.date,...(data.changes[r.id]||[])].filter(Boolean).join(' · ')))
+    title.append(node('strong',r.title),node('small',[r.source,r.source==='MoonBit'?r.date.slice(0,7):r.date,...(data.changes[r.id]||[])].filter(Boolean).join(' · ')))
     price.append(node('small',payments[r.payout]||'待确认'))
     button.append(title,price,node('span',buckets[row.bucket],'badge '+row.bucket))
     button.setAttribute('aria-pressed',row===current)
@@ -197,3 +174,4 @@ for(const id of ['search','pay','ai'])byId(id).oninput=()=>{selected=null;render
 render()
 </script>
 </html>
+
