@@ -1,0 +1,73 @@
+{
+  "checked": "2027-01-01",
+  "items": [
+    {
+      "id": "moon-2027-01",
+      "source": "MoonBit",
+      "title": "一月开源黑客松 · 新项目验收",
+      "url": "https://moonbitlang.github.io/Hackathon2026/",
+      "reward": "¥500 / 验收",
+      "payout": "bank",
+      "evidence": "https://bxup9uklfcb.feishu.cn/share/base/form/shrcnWUMlgpbwHaXgzV7HmNhNhg",
+      "ai": "allowed",
+      "fee": "free",
+      "state": "open",
+      "date": "2027-01-01",
+      "deadline": "",
+      "proposals": -1,
+      "detail": "主办方允许 AI 辅助开发。完成项目并通过本期验收可获 500 元现金，初审的 300 元为 Token 额度。报名表要求银行卡和支行。一月为赛季，具体日期听官方通知。",
+      "next": "先确认个人提交一个项目是否符合本月口径。新项目须提供公开仓库和有效提交记录，申报书须本人独立撰写。"
+    },
+    {
+      "id": "is-379765354",
+      "source": "鱼泡",
+      "title": "软通动力 · 远程代码能力评测",
+      "url": "https://m.yupao.com/zhaogong/379765354.html",
+      "reward": "¥110 / 题",
+      "payout": "unknown",
+      "evidence": "",
+      "ai": "unknown",
+      "fee": "unknown",
+      "state": "unknown",
+      "date": "2026-12-25",
+      "deadline": "",
+      "proposals": -1,
+      "detail": "按正文计件，次月月结。要求大专及以上、三年开发经验、熟练使用一款 AI 编程工具。笔试内容与工作相同，薪资标题与正文口径有差异。",
+      "next": "确认仍在招、是否使用本人额度、保密要求、笔试报酬、判分和退回条件、打款渠道。"
+    },
+    {
+      "id": "ascend-rollpacker",
+      "source": "华为昇腾",
+      "title": "RollPacker 开源任务",
+      "url": "https://www.hiascend.com/activities/task-center/details/220a310954984ab2806ce99d99440921",
+      "reward": "¥32,210 / 首个通过",
+      "payout": "unknown",
+      "evidence": "",
+      "ai": "unknown",
+      "fee": "unknown",
+      "state": "open",
+      "date": "2026-12-16",
+      "deadline": "2027-01-15",
+      "proposals": 26,
+      "detail": "需自备开发环境，活动列表显示 26 人参与。首个验收并合入 PR 的提交者获奖。",
+      "next": "核对仍可领取、硬件条件、非员工资格、AI 使用规则和支付方式。"
+    },
+    {
+      "id": "ascend-s10",
+      "source": "华为昇腾",
+      "title": "昇腾算子挑战赛 S10",
+      "url": "https://www.hiascend.com/developer/contests/details/6c5600918af74ed79da00256c7a8813e",
+      "reward": "¥1,000–10,000 / 排名",
+      "payout": "unknown",
+      "evidence": "",
+      "ai": "unknown",
+      "fee": "unknown",
+      "state": "open",
+      "date": "2026-10-27",
+      "deadline": "2027-02-01",
+      "proposals": -1,
+      "detail": "每题前十名按排名获奖，个人或最多三人组队。报名及交作品截止为北京时间 2 月 1 日 12:00。",
+      "next": "核对 Ascend C、CANN 和 Atlas A2 环境、开源要求及个人收款方式。使用云资源需要先申请代金券，超出额度按量收费。"
+    }
+  ]
+}
